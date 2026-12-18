@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>캐릭터 그림체 투표</title>
+<meta property="og:title" content="내가 개발자라면, 어떤 리소스로 게임을 만들고 싶으세요?">
+<meta property="og:description" content="캐릭터 그림체 A·B·C 투표">
+<meta property="og:image" content="https://ithing77.github.io/style-vote/thumb.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#1b1611);--ink:light-dark(#2a1d12,#f6ecdf);--g:#3a6b2f;--gt:light-dark(#3a6b2f,#9fd38a);--card:light-dark(#fff,#272019);--line:light-dark(#e1d4c3,#43372c);--gold:#f2b632;--sub:light-dark(#6e5a46,#c9b7a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--g);color:#fff;padding:30px 0 24px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+h1{font:400 clamp(30px,4.6vw,50px)/1.08 "Black Han Sans",sans-serif;margin:0 0 8px}
+header p{margin:0;opacity:.92}
+.tbl{display:grid;grid-template-columns:120px repeat(3,minmax(0,1fr));gap:14px;margin:22px auto 10px}
+.rh{background:var(--g);color:#fff;border-radius:10px;display:grid;place-items:center;text-align:center;font:700 18px "Noto Sans KR";padding:8px}
+.blank{}
+.head{background:var(--card);border:2px solid var(--line);border-radius:12px;display:flex;gap:12px;align-items:center;padding:10px 12px}
+.k{background:var(--gold);color:#2a1d12;font:400 38px/1 "Black Han Sans";width:54px;height:54px;border-radius:10px;display:grid;place-items:center;flex:none}
+.head b{display:block;font-size:20px;line-height:1.2}.head small{color:var(--sub);font-size:14px}
+.img{background:#1e1e1e;border-radius:10px;overflow:hidden;display:block}
+.img img{display:block;width:100%;height:100%;object-fit:contain}
+.scene{aspect-ratio:1/1}.close{aspect-ratio:16/9}.close img{object-fit:cover}
+.b-scene img{object-fit:cover}
+.pix img{image-rendering:pixelated}
+.feat{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin:0;list-style:none}
+.feat li{margin:5px 0}.feat b{color:var(--gt);margin-right:8px}
+.vote{background:var(--card);border:3px solid var(--g);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.cnt{display:flex;align-items:baseline;justify-content:space-between}
+.cnt span{color:var(--gt);font-weight:700}
+.cnt strong{font:400 44px/1 "Black Han Sans"}.cnt em{font-style:normal;font-weight:700;margin-left:4px}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.pick{min-height:48px;border-radius:10px;border:2px solid var(--g);background:transparent;color:var(--ink);font:700 17px "Noto Sans KR";cursor:pointer}
+.pick[aria-pressed=true]{background:var(--g);color:#fff}
+.pick:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pick:disabled{opacity:.5;cursor:default}
+.status{max-width:1280px;margin:0 auto;padding:6px 16px 0;font-weight:700;color:var(--gt);min-height:1.6em}
+.note{max-width:1280px;margin:0 auto 40px;padding:6px 16px;color:var(--sub);font-size:14px}
+@media(max-width:860px){
+ .tbl{grid-template-columns:minmax(0,1fr)}
+ .rh,.blank{display:none}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>내가 개발자라면, 어떤 리소스로 게임을 만들고 싶으세요?</h1>
+<p>바이브코딩 개발자용 캐릭터 리소스 제작 툴을 만드는 중이에요. 아래 세 가지 그림체 중 하나(A·B·C)에 투표해 주세요. 한 사람당 한 표예요.</p>
+</div></header>
+<div class="status" id="status">득표를 불러오는 중…</div>
+<main class="wrap"><div class="tbl" id="tbl"></div></main>
+<p class="note">그림은 그림체 비교용 참고 자료이며 각 게임·제작자의 것입니다(A: Tiny RPG itch 소개 그림, B: 킹덤러쉬 인게임, C: 111% 운빨존많겜 인게임). 실제 제작은 우리 캐릭터로 새로 그립니다.</p>
+<script>
+{
+const C=[
+ {k:'A',name:'작은 도트',src:'Tiny RPG (itch 도트 에셋 팩)',scene:'a_scene.png',close:'a_close.png',pix:1,
+  f:[['모양','16~20점 작은 도트, 큰 투구 머리'],['움직임','프레임마다 손으로 점을 찍음'],['좋은 점','작아도 선명, 레트로 느낌, 용량 작음'],['아쉬운 점','표정·디테일 적음, 뼈 애니 어려움']]},
+ {k:'B',name:'손그림 카툰 유닛',src:'킹덤러쉬 (인게임 화면)',scene:'b_scene.jpg',close:'b_close.jpg',
+  f:[['모양','두꺼운 외곽선, 2~3단 명암, 큰 머리·무기'],['움직임','부위를 나눠 뼈로 돌리기 쉬움'],['좋은 점','귀엽고 또렷, 크기 자유롭게 조절'],['아쉬운 점','그림 품이 큼, 아주 작으면 뭉개짐']]},
+ {k:'C',name:'굵은 외곽선 캐주얼',src:'111% 운빨존많겜 (인게임 화면)',scene:'c_scene.jpg',close:'c_close.jpg',
+  f:[['모양','동글동글 굵은 외곽선, 큰 색 덩어리'],['움직임','단순해서 뼈 애니·통째 움직임 모두 쉬움'],['좋은 점','모바일 작은 화면에서 눈에 잘 띔'],['아쉬운 점','개성은 디자인 아이디어에 달림']]},
+];
+const rows=[
+ ['', c=>`<div class="head col-${c.k}"><div class="k">${c.k}</div><div><b>${c.name}</b><small>${c.src}</small></div></div>`],
+ ['게임 화면', c=>`<div class="img scene ${c.pix?'pix':''} ${c.k==='B'?'b-scene':''}"><img src="${c.scene}" alt="${c.k} 게임 화면"></div>`],
+ ['캐릭터 확대', c=>`<div class="img close ${c.pix?'pix':''}"><img src="${c.close}" alt="${c.k} 캐릭터 확대"></div>`],
+ ['특징', c=>`<ul class="feat">${c.f.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')}</ul>`],
+ ['득표', c=>`<div class="vote"><div class="cnt"><span>${c.k} 득표</span><div><strong id="n-${c.k}">0</strong><em>표</em></div></div><div class="bar"><i id="bar-${c.k}"></i></div><button class="pick" id="pick-${c.k}" data-k="${c.k}" aria-pressed="false" disabled>${c.k} 에 투표</button></div>`],
+];
+// 넓은 화면: 줄 단위 표 / 좁은 화면: 열(A·B·C) 단위로 다시 쌓음
+const tbl=document.getElementById('tbl');
+const wide=()=>matchMedia('(min-width:861px)').matches;
+function draw(){
+  tbl.innerHTML=wide()
+   ? rows.map(([h,fn])=>(h?`<div class="rh">${h}</div>`:'<div class="blank"></div>')+C.map(fn).join('')).join('')
+   : C.map(c=>rows.map(([h,fn])=>fn(c)).join('')).join('');
+  paint();
+}
+let counts={A:0,B:0,C:0},mine='';
+const API='https://abacus.jasoncameron.dev',NS='ithing77-stylevote-q7x';
+try{mine=localStorage.getItem('style-vote-public')||''}catch(e){}
+function paint(){
+  const tot=counts.A+counts.B+counts.C;
+  for(const c of C){
+    const n=document.getElementById('n-'+c.k); if(!n) continue;
+    n.textContent=counts[c.k];
+    document.getElementById('bar-'+c.k).style.width=(tot?counts[c.k]/tot*100:0)+'%';
+    const b=document.getElementById('pick-'+c.k);
+    b.setAttribute('aria-pressed',mine===c.k); b.disabled=!!mine;
+    b.textContent=mine===c.k?`${c.k} 에 투표함 ✓`:`${c.k} 에 투표`;
+  }
+}
+const st=t=>document.getElementById('status').textContent=t;
+const say=()=>{const tot=counts.A+counts.B+counts.C;st(mine?`투표 고마워요! 내 표: ${mine} (지금까지 ${tot}표)`:`한 사람당 한 번만 투표할 수 있어요. (지금까지 ${tot}표)`)};
+draw(); matchMedia('(min-width:861px)').addEventListener('change',draw);
+async function load(){
+  try{
+    const r=await Promise.all(C.map(c=>fetch(`${API}/get/${NS}/vote${c.k}`).then(x=>x.json())));
+    C.forEach((c,i)=>counts[c.k]=Number(r[i].value)||0); paint(); say();
+  }catch(e){st('득표를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.')}
+}
+tbl.addEventListener('click',async e=>{
+  const b=e.target.closest('.pick'); if(!b||mine) return;
+  const k=b.dataset.k; mine=k; counts[k]++; paint(); st('저장하는 중…');
+  try{
+    const r=await fetch(`${API}/hit/${NS}/vote${k}`).then(x=>x.json());
+    if(typeof r.value==='number') counts[k]=r.value;
+    try{localStorage.setItem('style-vote-public',k)}catch(e){}
+    paint(); say();
+  }catch(err){ mine=''; counts[k]--; paint(); st('투표를 저장하지 못했어요. 다시 눌러 주세요.'); }
+});
+load(); setInterval(load,15000);
+}
+</script>
+</body>
+</html>
